@@ -1,0 +1,11 @@
+pluginManagement {
+    repositories {
+        def mirror = System.getenv('MAVEN_MIRROR_URL')
+        if (mirror) {
+            maven { url = uri(mirror) }
+        }
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'retail-gst-billing'

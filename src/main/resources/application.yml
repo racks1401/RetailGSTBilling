@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: retail-gst-billing
+  profiles:
+    default: h2
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+
+---
+spring:
+  config:
+    activate:
+      on-profile: h2
+  datasource:
+    url: "jdbc:h2:file:./data/retail-gst-billing;MODE=PostgreSQL"
+    username: sa
+    password: ""
+
+---
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  datasource:
+    url: "${POSTGRES_URL:jdbc:postgresql://localhost:5432/retail_gst_billing}"
+    username: "${POSTGRES_USER:postgres}"
+    password: "${POSTGRES_PASSWORD}"
