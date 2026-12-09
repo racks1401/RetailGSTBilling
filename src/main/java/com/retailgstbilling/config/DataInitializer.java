@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @Component
+@org.springframework.core.annotation.Order(0)
 @ConditionalOnProperty(name = "app.seed.enabled", havingValue = "true", matchIfMissing = true)
 public class DataInitializer implements ApplicationRunner {
     private final StoreSettingsRepository stores;
