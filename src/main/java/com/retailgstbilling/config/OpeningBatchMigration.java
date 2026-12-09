@@ -19,6 +19,10 @@ public class OpeningBatchMigration implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         updateMovementConstraint();
         jdbc.update("""
+                update invoice i set customer_gstin_snapshot = (select c.gstin from customer c where c.id = i.customer_id),
+                customer_tax_snapshot_captured = true where customer_tax_snapshot_captured = false
+                """);
+        jdbc.update("""
                 insert into stock_batch (product_id, batch_number, expiry_date, purchase_cost, remaining_qty, created_at)
                 select p.id, 'OPENING', null, 0.00, p.stock_qty, current_timestamp from product p
                 where not exists (select 1 from stock_batch b where b.product_id = p.id)

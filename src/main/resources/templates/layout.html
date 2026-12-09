@@ -15,6 +15,7 @@
         <a th:href="@{/products}" th:classappend="${section == 'Products' ? 'current' : ''}">Products</a>
         <a th:href="@{/customers}" th:classappend="${section == 'Customers' ? 'current' : ''}">Customers</a>
         <a th:href="@{/invoices}" th:classappend="${section == 'Invoices' ? 'current' : ''}">Invoices</a>
+        <a th:href="@{/reports}" th:classappend="${section == 'Reports' ? 'current' : ''}">Reports</a>
     </nav>
     <form th:action="@{/logout}" method="post"><button class="quiet">Sign out</button></form>
 </header>

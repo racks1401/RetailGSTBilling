@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('GST reports')}"></head>
+<body>
+<header th:replace="~{layout :: header('Reports')}"></header>
+<main>
+    <div th:replace="~{layout :: feedback}"></div>
+    <div class="heading"><h1>Monthly GST report</h1></div>
+    <section class="panel">
+        <form class="filters" method="get" th:action="@{/reports}">
+            <label>Month<input type="month" name="month" th:value="${report.month}" required></label>
+            <button>View report</button>
+            <a th:href="@{/reports/gst.csv(month=${report.month})}">Download CSV</a>
+            <a th:href="@{/reports/gst.json(month=${report.month})}">Download JSON</a>
+        </form>
+    </section>
+    <section class="panel scroll">
+        <h2>GSTR-1 and HSN summary</h2>
+        <table><thead><tr><th>Section</th><th>GSTIN, supply or HSN</th><th>Quantity</th><th>Taxable</th><th>CGST</th><th>SGST</th><th>IGST</th></tr></thead>
+            <tbody><tr th:each="r : ${report.rows()}">
+                <td th:text="${r.section}"></td><td th:text="${r.key}"></td><td th:text="${r.quantity}"></td>
+                <td th:text="${r.taxable}"></td><td th:text="${r.cgst}"></td><td th:text="${r.sgst}"></td><td th:text="${r.igst}"></td>
+            </tr></tbody>
+        </table>
+        <p class="empty" th:if="${report.rows().empty}">No sales or credit notes for this month.</p>
+    </section>
+</main>
+</body>
+</html>

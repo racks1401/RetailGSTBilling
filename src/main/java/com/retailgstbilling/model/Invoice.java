@@ -83,6 +83,12 @@ public class Invoice {
         grandTotal = rounded;
     }
 
+    @Column(length = 15, updatable = false)
+    private String customerGstinSnapshot;
+
+    @Column(columnDefinition = "boolean default false", nullable = false)
+    private boolean customerTaxSnapshotCaptured;
+
     protected Invoice() {
     }
 
@@ -91,6 +97,8 @@ public class Invoice {
                    BigDecimal grandTotal, String notes, AppUser createdBy) {
         this.invoiceNumber = invoiceNumber;
         this.customer = customer;
+        this.customerGstinSnapshot = customer.getGstin();
+        this.customerTaxSnapshotCaptured = true;
         this.invoiceDate = invoiceDate;
         this.supplyType = supplyType;
         this.subtotal = subtotal.setScale(2, RoundingMode.HALF_UP);

@@ -38,6 +38,12 @@ class CheckoutTest {
         for (String route : new String[]{"/", "/customers", "/products", "/invoices", "/invoices/new"}) {
             web.perform(get(route).session(session)).andExpect(status().isOk());
         }
+        String month = java.time.YearMonth.now().toString();
+        web.perform(get("/reports").session(session).param("month", month)).andExpect(status().isOk());
+        web.perform(get("/reports/gst.json").session(session).param("month", month))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.month").value(month));
+        web.perform(get("/reports/gst.csv").session(session).param("month", month))
+                .andExpect(status().isOk()).andExpect(header().string("Content-Type", org.hamcrest.Matchers.startsWith("text/csv")));
         var form = web.perform(get("/invoices/new").session(session)).andReturn();
         var notebook = products.findBySku("NB-A5").orElseThrow();
         var lamp = products.findBySku("LT-DESK").orElseThrow();
