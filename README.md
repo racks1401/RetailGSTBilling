@@ -12,6 +12,8 @@ For PostgreSQL 16, create a database and set `SPRING_PROFILES_ACTIVE=postgres`, 
 
 Set `MAVEN_MIRROR_URL` if you use an internal Maven mirror.
 
+To run the packaged app, use `./gradlew clean test bootJar`, then `java -jar build/libs/retail-gst-billing.jar`. Once Gradle and its dependencies are cached, builds also work with `--offline`.
+
 ## Test
 
 Run `./gradlew test` (`.\gradlew.bat test` on Windows).
