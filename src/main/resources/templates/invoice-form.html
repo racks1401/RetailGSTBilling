@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('New invoice')}"></head>
+<body>
+<header th:replace="~{layout :: header('Invoices')}"></header>
+<main>
+    <div th:replace="~{layout :: feedback}"></div>
+    <div class="heading"><h1>New invoice</h1><a href="/invoices">All invoices</a></div>
+    <form id="builder" th:action="@{/invoices}" method="post" th:attr="data-state=${store?.stateCode}">
+        <section class="panel"><h2>Billing details</h2><div class="grid-form">
+            <label>Customer<select id="customer" name="customerId" required><option value="">Select customer</option>
+                <option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.name}" th:attr="data-state=${c.stateCode}"></option>
+            </select></label><label>Invoice date<input name="date" type="date" th:value="${today}" required></label>
+        </div></section>
+        <section class="panel"><h2>Line items</h2><div id="lines">
+            <div class="line"><label>Product<select name="productId" required><option value="">Select product</option>
+                <option th:each="p : ${products}" th:value="${p.id}" th:text="|${p.name} · ${p.sku}|" th:attr="data-price=${p.unitPrice},data-gst=${p.gstRate}"></option>
+            </select></label><label>Quantity<input name="quantity" type="number" min="1" value="1" required></label>
+            <output class="line-total">₹0.00</output><button type="button" class="quiet remove">Remove</button></div>
+        </div><button type="button" id="add-line" class="secondary">Add line</button></section>
+        <section class="panel columns"><label>Notes<textarea name="notes" maxlength="500" rows="4"></textarea></label>
+            <div><dl class="totals">
+                <dt>Taxable value</dt><dd id="subtotal">₹0.00</dd>
+                <dt>CGST</dt><dd id="cgst">₹0.00</dd>
+                <dt>SGST</dt><dd id="sgst">₹0.00</dd>
+                <dt>IGST</dt><dd id="igst">₹0.00</dd>
+                <dt>Grand total</dt><dd id="total">₹0.00</dd>
+            </dl><button>Finalize invoice</button></div>
+        </section>
+    </form><script src="/assets/invoice.js" defer></script>
+</main>
+</body>
+</html>

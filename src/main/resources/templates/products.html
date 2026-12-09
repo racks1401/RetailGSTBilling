@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Products')}"></head>
+<body>
+<header th:replace="~{layout :: header('Products')}"></header>
+<main>
+    <div th:replace="~{layout :: feedback}"></div>
+    <div class="heading"><h1>Products</h1><a class="button" href="/products#product-form">Add product</a></div>
+    <section class="panel scroll"><h2>Catalog</h2><table>
+        <thead><tr><th>Product / SKU</th><th>HSN</th><th>Price</th><th>GST</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody><tr th:each="p : ${products}">
+            <td><b th:text="${p.name}"></b><small th:text="${p.sku}"></small></td><td th:text="${p.hsnCode}"></td>
+            <td th:text="|₹${p.unitPrice}|"></td><td th:text="|${p.gstRate}%|"></td><td th:text="|${p.stockQty} ${p.unit}|"></td>
+            <td th:text="${p.active ? 'Active' : 'Inactive'}"></td><td><a th:href="@{/products(edit=${p.id})}+'#product-form'">Edit</a>
+            <details><summary>Restock</summary><form th:action="@{/products/{id}/restock(id=${p.id})}" method="post">
+                <label>Quantity<input type="number" name="quantity" min="1" required></label>
+                <label>Note<input name="note" maxlength="500"></label><button>Receive</button>
+            </form></details></td>
+        </tr></tbody></table><p class="empty" th:if="${products.empty}">Your catalog is empty.</p>
+    </section>
+    <section class="panel" id="product-form"><h2 th:text="${editing?.id != null ? 'Edit product' : 'Add product'}"></h2>
+        <form class="grid-form" method="post" th:action="@{/products}"><input type="hidden" name="id" th:value="${editing?.id}">
+            <label>SKU<input name="sku" type="text" th:value="${editing?.sku}" required maxlength="60"></label>
+            <label>Product name<input name="name" type="text" th:value="${editing?.name}" required maxlength="255"></label>
+            <label>Category<input name="category" type="text" th:value="${editing?.category}" required></label>
+            <label>HSN code<input name="hsnCode" type="text" th:value="${editing?.hsnCode}" required pattern="[0-9]{4,8}"></label>
+            <label>Unit<input name="unit" type="text" th:value="${editing?.unit}" required></label>
+            <label>Unit price (₹)<input name="unitPrice" type="number" th:value="${editing?.unitPrice}" step="0.01" min="0" required></label>
+            <label>GST slab<select name="gstRate"><option th:each="r : ${ {0,5,12,18,28} }" th:value="${r}" th:text="|${r}%|" th:selected="${editing?.gstRate == r}"></option></select></label>
+            <label th:if="${editing?.id == null}">Opening stock<input name="stockQty" type="number" min="0" required th:value="${editing?.stockQty ?: 0}"></label>
+            <input th:if="${editing?.id != null}" type="hidden" name="stockQty" value="0">
+            <label>Reorder level<input name="reorderLevel" type="number" min="0" required th:value="${editing?.reorderLevel ?: 0}"></label>
+            <label class="check"><input name="active" type="checkbox" value="true" th:checked="${editing == null or editing.active}"> Active</label>
+            <div><button>Save product</button></div>
+        </form>
+    </section>
+    <section class="panel scroll"><h2>Stock ledger</h2><table><thead><tr><th>Product</th><th>Movement</th><th>Quantity</th><th>Reference</th><th>Recorded</th></tr></thead>
+        <tbody><tr th:each="m : ${movements}"><td th:text="${m.product.name}"></td><td th:text="${m.movementType}"></td><td th:text="${m.quantityDelta}"></td><td th:text="${m.referenceCode}"></td><td th:text="${m.createdAt}"></td></tr></tbody></table>
+    </section>
+</main>
+</body>
+</html>

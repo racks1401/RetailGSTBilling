@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Invoices')}"></head>
+<body>
+<header th:replace="~{layout :: header('Invoices')}"></header>
+<main>
+    <div th:replace="~{layout :: feedback}"></div>
+    <div class="heading"><h1>Invoices</h1><a class="button" href="/invoices/new">New invoice</a></div>
+    <section class="panel scroll"><form class="filters" action="/invoices" method="get">
+        <label>From<input name="from" type="date" th:value="${param.from}"></label>
+        <label>To<input name="to" type="date" th:value="${param.to}"></label>
+        <label>Customer<select name="customerId"><option value="">All customers</option><option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.name}" th:selected="${param.customerId != null and param.customerId[0] == c.id.toString()}"></option></select></label>
+        <button class="secondary">Filter</button>
+    </form><table><thead><tr><th>Invoice number</th><th>Date</th><th>Customer</th><th>Status</th><th>Total</th></tr></thead>
+        <tbody><tr th:each="i : ${invoices}"><td><a th:href="@{/invoices/{id}(id=${i.id})}" th:text="${i.invoiceNumber}"></a></td>
+            <td th:text="${i.invoiceDate}"></td><td th:text="${i.customer.name}"></td><td th:text="${i.status}"></td><td th:text="|₹${i.grandTotal}|"></td>
+        </tr></tbody></table><p class="empty" th:if="${invoices.empty}">No invoices match these filters.</p>
+    </section>
+</main>
+</body>
+</html>

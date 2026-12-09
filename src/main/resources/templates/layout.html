@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${title} · Retail GST|">Retail GST</title>
+    <link rel="stylesheet" th:href="@{/assets/app.css}">
+    <link rel="stylesheet" media="print" th:href="@{/assets/print.css}">
+</head>
+<body>
+<header th:fragment="header(section)">
+    <a class="brand" th:href="@{/}"><span class="brand-mark" aria-hidden="true">R</span>Retail GST</a>
+    <nav aria-label="Main navigation">
+        <a th:href="@{/}" th:classappend="${section == 'Overview' ? 'current' : ''}">Overview</a>
+        <a th:href="@{/products}" th:classappend="${section == 'Products' ? 'current' : ''}">Products</a>
+        <a th:href="@{/customers}" th:classappend="${section == 'Customers' ? 'current' : ''}">Customers</a>
+        <a th:href="@{/invoices}" th:classappend="${section == 'Invoices' ? 'current' : ''}">Invoices</a>
+    </nav>
+    <form th:action="@{/logout}" method="post"><button class="quiet">Sign out</button></form>
+</header>
+<div th:fragment="feedback">
+    <p class="notice" role="status" th:if="${message}" th:text="${message}"></p>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+</div>
+</body>
+</html>

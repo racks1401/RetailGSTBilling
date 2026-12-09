@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Tax invoice')}"></head>
+<body>
+<header th:replace="~{layout :: header('Invoices')}"></header>
+<main>
+    <div th:replace="~{layout :: feedback}"></div>
+    <div class="heading no-print"><a href="/invoices">All invoices</a><button type="button" onclick="window.print()">Print invoice</button></div>
+    <article class="panel bill"><h1>Tax invoice</h1>
+        <div class="columns bill-head"><div><h2 th:text="${store.storeName}"></h2><p th:text="${store.address}"></p><p th:text="|GSTIN ${store.gstin} · State ${store.stateCode}|"></p></div>
+        <div><h2 th:text="${invoice.invoiceNumber}"></h2><p th:text="${invoice.invoiceDate}"></p><p th:text="${invoice.status}"></p></div></div>
+        <div class="bill-head"><small>Billed to</small><strong th:text="${invoice.customer.name}"></strong><p th:text="${invoice.customer.billingAddress}"></p>
+        <p th:text="|State ${invoice.customer.stateCode} · ${invoice.customer.gstin ?: 'B2C'}|"></p></div>
+        <div class="scroll"><table><thead><tr><th>Item / HSN</th><th>Qty</th><th>Price</th><th>Taxable</th><th>GST %</th><th>CGST</th><th>SGST</th><th>IGST</th><th>Total</th></tr></thead>
+        <tbody><tr th:each="item : ${invoice.items}"><td><b th:text="${item.productNameSnapshot}"></b><small th:text="${item.hsnSnapshot}"></small></td>
+            <td th:text="${item.quantity}"></td>
+            <td th:text="${item.unitPrice}"></td>
+            <td th:text="${item.taxableValue}"></td>
+            <td th:text="${item.gstRate}"></td>
+            <td th:text="${item.cgstAmount}"></td>
+            <td th:text="${item.sgstAmount}"></td>
+            <td th:text="${item.igstAmount}"></td>
+            <td th:text="${item.lineTotal}"></td>
+        </tr></tbody></table></div>
+        <dl class="totals bill-totals">
+            <dt>Subtotal</dt><dd th:text="|₹${invoice.subtotal}|"></dd>
+            <dt>CGST</dt><dd th:text="|₹${invoice.cgstTotal}|"></dd>
+            <dt>SGST</dt><dd th:text="|₹${invoice.sgstTotal}|"></dd>
+            <dt>IGST</dt><dd th:text="|₹${invoice.igstTotal}|"></dd>
+            <dt>Grand total</dt><dd th:text="|₹${invoice.grandTotal}|"></dd>
+        </dl><p th:if="${invoice.notes}" th:text="${invoice.notes}"></p>
+    </article>
+</main>
+</body>
+</html>

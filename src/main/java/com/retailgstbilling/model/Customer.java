@@ -34,6 +34,11 @@ public class Customer {
 
     public Customer(String name, String phone, String email, String gstin, String stateCode,
                     String billingAddress) {
+        update(name, phone, email, gstin, stateCode, billingAddress);
+    }
+
+    public void update(String name, String phone, String email, String gstin, String stateCode,
+                       String billingAddress) {
         this.name = name;
         this.phone = phone;
         this.email = email;

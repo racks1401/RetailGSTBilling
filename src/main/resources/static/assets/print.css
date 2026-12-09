@@ -1,0 +1,12 @@
+@page { size: A4; margin: 12mm; }
+body, main, .bill { background: white; color: black; margin: 0; padding: 0; width: 100%; }
+header, .no-print, .notice, .error, button { display: none !important; }
+.bill { border: none; font-size: 9pt; }
+.bill h1 { font-size: 24pt; }
+.bill h2 { font-size: 13pt; }
+.bill .columns { display: grid; grid-template-columns: 1.5fr 1fr; }
+.scroll { overflow: visible; }
+thead { display: table-header-group; }
+tr, .bill-totals { break-inside: avoid; }
+th, td { padding: 5pt 3pt; }
+.bill-totals { max-width: 70mm; }

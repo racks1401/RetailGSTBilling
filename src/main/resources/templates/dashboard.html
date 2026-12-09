@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Overview')}"></head>
+<body>
+<header th:replace="~{layout :: header('Overview')}"></header>
+<main>
+    <div th:replace="~{layout :: feedback}"></div>
+    <div class="heading"><h1>Store overview</h1><a class="button" href="/invoices/new">New invoice</a></div>
+    <section class="metrics" aria-label="Store totals">
+        <a href="/products"><span>Products</span><strong th:text="${productCount}">0</strong></a>
+        <a href="/customers"><span>Customers</span><strong th:text="${customerCount}">0</strong></a>
+        <a href="/invoices"><span>Invoices</span><strong th:text="${invoiceCount}">0</strong></a>
+    </section>
+    <div class="columns">
+        <section class="panel">
+            <div class="panel-title"><h2>Low stock</h2><a href="/products">View catalog</a></div>
+            <table><thead><tr><th>Product</th><th>On hand</th><th>Reorder at</th></tr></thead>
+                <tbody><tr th:each="p : ${alerts}"><td th:text="${p.name}"></td><td class="warning" th:text="${p.stockQty}"></td><td th:text="${p.reorderLevel}"></td></tr></tbody>
+            </table><p th:if="${alerts.empty}" class="empty">No products at their reorder level.</p>
+        </section>
+        <section class="panel"><h2>Store settings</h2><dl th:if="${store}">
+            <dt>Legal name</dt><dd th:text="${store.storeName}"></dd>
+            <dt>GSTIN</dt><dd th:text="${store.gstin}"></dd>
+            <dt>State code</dt><dd th:text="${store.stateCode}"></dd>
+            <dt>Address</dt><dd th:text="${store.address}"></dd>
+            <dt>Invoice prefix</dt><dd th:text="${store.invoicePrefix}"></dd>
+            <dt>Next sequence</dt><dd th:text="${store.nextInvoiceSeq}"></dd>
+        </dl><p class="empty" th:unless="${store}">Store settings are pending.</p></section>
+    </div>
+</main>
+</body>
+</html>

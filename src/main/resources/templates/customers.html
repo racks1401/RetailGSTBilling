@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Customers')}"></head>
+<body>
+<header th:replace="~{layout :: header('Customers')}"></header>
+<main>
+    <div th:replace="~{layout :: feedback}"></div>
+    <div class="heading"><h1>Customers</h1><a class="button" href="/customers#customer-form">Add customer</a></div>
+    <section class="panel scroll"><h2>Directory</h2><table><thead><tr><th>Name</th><th>Contact</th><th>State</th><th>GSTIN</th><th></th></tr></thead>
+        <tbody><tr th:each="c : ${customers}"><td th:text="${c.name}"></td><td><span th:text="${c.phone}"></span><small th:text="${c.email}"></small></td>
+            <td th:text="${c.stateCode}"></td><td th:text="${c.gstin ?: 'B2C'}"></td><td><a th:href="@{/customers(edit=${c.id})}+'#customer-form'">Edit</a></td>
+        </tr></tbody></table><p class="empty" th:if="${customers.empty}">Your customer directory is empty.</p>
+    </section>
+    <section class="panel" id="customer-form"><h2 th:text="${editing?.id != null ? 'Edit customer' : 'Add customer'}"></h2>
+        <form class="grid-form" method="post" th:action="@{/customers}"><input type="hidden" name="id" th:value="${editing?.id}">
+            <label>Name<input name="name" type="text" th:value="${editing?.name}" required></label>
+            <label>Phone<input name="phone" type="tel" th:value="${editing?.phone}" maxlength="30"></label>
+            <label>Email<input name="email" type="email" th:value="${editing?.email}" ></label>
+            <label>State code<input name="stateCode" type="text" th:value="${editing?.stateCode}" pattern="[0-9]{2}" maxlength="2" required></label>
+            <label>GSTIN (optional)<input name="gstin" type="text" th:value="${editing?.gstin}" pattern="[0-9A-Z]{15}" maxlength="15"></label>
+            <label>Billing address<input name="billingAddress" type="text" th:value="${editing?.billingAddress}" maxlength="500" required></label>
+            <div><button>Save customer</button></div>
+        </form>
+    </section>
+</main>
+</body>
+</html>
