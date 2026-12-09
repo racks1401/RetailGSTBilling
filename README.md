@@ -15,3 +15,5 @@ Set `MAVEN_MIRROR_URL` if you use an internal Maven mirror.
 ## Test
 
 Run `./gradlew test` (`.\gradlew.bat test` on Windows).
+
+For the browser checkout test, build with `./gradlew bootJar`. With Node.js, Playwright and Chromium installed, run `node src/test/browser/checkout.cjs`. Set `CHROMIUM_PATH` to use an existing Chromium executable. The test starts its own temporary store.
