@@ -6,6 +6,8 @@ Retail inventory and Indian GST billing for small stores.
 
 Install JDK 21 and run `./gradlew bootRun` (`.\gradlew.bat bootRun` on Windows). Open <http://localhost:8080>. The default profile stores data in H2 under `data/`.
 
+On first startup, the app creates a sample store with 12 products, five customers and four invoices. Demo sign-ins are `admin` / `RetailDemoAdmin` and `staff` / `RetailDemoStaff`. To choose passwords, set `APP_SEED_ADMIN_PASSWORD` and `APP_SEED_STAFF_PASSWORD` before the first run.
+
 For PostgreSQL 16, create a database and set `SPRING_PROFILES_ACTIVE=postgres`, `POSTGRES_URL`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` before starting the app.
 
 Set `MAVEN_MIRROR_URL` if you use an internal Maven mirror.
