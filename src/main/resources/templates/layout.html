@@ -11,11 +11,11 @@
 <header th:fragment="header(section)">
     <a class="brand" th:href="@{/}"><span class="brand-mark" aria-hidden="true">R</span>Retail GST</a>
     <nav aria-label="Main navigation">
-        <a th:href="@{/}" th:classappend="${section == 'Overview' ? 'current' : ''}">Overview</a>
-        <a th:href="@{/products}" th:classappend="${section == 'Products' ? 'current' : ''}">Products</a>
-        <a th:href="@{/customers}" th:classappend="${section == 'Customers' ? 'current' : ''}">Customers</a>
-        <a th:href="@{/invoices}" th:classappend="${section == 'Invoices' ? 'current' : ''}">Invoices</a>
-        <a th:href="@{/reports}" th:classappend="${section == 'Reports' ? 'current' : ''}">Reports</a>
+        <a th:href="@{/}" th:attr="aria-current=${section == 'Overview' ? 'page' : null}"><span aria-hidden="true">▦</span>Overview</a>
+        <a th:href="@{/products}" th:attr="aria-current=${section == 'Products' ? 'page' : null}"><span aria-hidden="true">▤</span>Products</a>
+        <a th:href="@{/customers}" th:attr="aria-current=${section == 'Customers' ? 'page' : null}"><span aria-hidden="true">◉</span>Customers</a>
+        <a th:href="@{/invoices}" th:attr="aria-current=${section == 'Invoices' ? 'page' : null}"><span aria-hidden="true">▧</span>Invoices</a>
+        <a th:href="@{/reports}" th:attr="aria-current=${section == 'Reports' ? 'page' : null}"><span aria-hidden="true">▥</span>Reports</a>
     </nav>
     <form th:action="@{/logout}" method="post"><button class="quiet">Sign out</button></form>
 </header>

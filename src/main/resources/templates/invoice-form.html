@@ -7,6 +7,7 @@
     <div th:replace="~{layout :: feedback}"></div>
     <div class="heading"><h1>New invoice</h1><a href="/invoices">All invoices</a></div>
     <form id="builder" th:action="@{/invoices}" method="post" th:attr="data-state=${store?.stateCode}">
+        <div class="builder-fields">
         <section class="panel"><h2>Billing details</h2><div class="grid-form">
             <label>Customer<select id="customer" name="customerId" required><option value="">Select customer</option>
                 <option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.name}" th:attr="data-state=${c.stateCode}"></option>
@@ -20,7 +21,9 @@
             <label>Flat discount (₹)<input name="flatDiscount" type="number" min="0" step="0.01" value="0" required></label>
             <output class="line-total">₹0.00</output><button type="button" class="quiet remove">Remove</button></div>
         </div><button type="button" id="add-line" class="secondary">Add line</button></section>
-        <section class="panel columns"><label>Notes<textarea name="notes" maxlength="500" rows="4"></textarea></label>
+        <section class="panel"><label>Notes<textarea name="notes" maxlength="500" rows="3"></textarea></label></section>
+        </div>
+        <section class="panel checkout-summary"><h2>Invoice summary</h2>
             <div><dl class="totals">
                 <dt>Taxable value</dt><dd id="subtotal">₹0.00</dd>
                 <dt>CGST</dt><dd id="cgst">₹0.00</dd>

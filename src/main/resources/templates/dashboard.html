@@ -3,16 +3,31 @@
 <head th:replace="~{layout :: head('Overview')}"></head>
 <body>
 <header th:replace="~{layout :: header('Overview')}"></header>
-<main>
+<main class="dashboard">
     <div th:replace="~{layout :: feedback}"></div>
-    <div class="heading"><h1>Store overview</h1><a class="button" href="/invoices/new">New invoice</a></div>
+    <div class="heading hero">
+        <div><p th:if="${store}" th:text="${store.storeName}"></p><h1>Store overview</h1></div>
+        <a class="button" href="/invoices/new"><span aria-hidden="true">+</span> New invoice</a>
+    </div>
     <section class="metrics" aria-label="Store totals">
         <a href="/products"><span>Products</span><strong th:text="${productCount}">0</strong></a>
         <a href="/customers"><span>Customers</span><strong th:text="${customerCount}">0</strong></a>
         <a href="/invoices"><span>Invoices</span><strong th:text="${invoiceCount}">0</strong></a>
+        <a href="#low-stock"><span>Low stock</span><strong th:text="${alerts.size()}">0</strong></a>
     </section>
-    <div class="columns">
-        <section class="panel">
+    <div class="overview-grid">
+        <section class="panel scroll recent-invoices">
+            <div class="panel-title"><h2>Recent invoices</h2><a href="/invoices">All invoices</a></div>
+            <table><thead><tr><th>Invoice</th><th>Customer</th><th>Date</th><th class="numeric">Total</th></tr></thead>
+                <tbody><tr th:each="invoice : ${recentInvoices}">
+                    <td><a th:href="@{/invoices/{id}(id=${invoice.id})}" th:text="${invoice.invoiceNumber}"></a></td>
+                    <td th:text="${invoice.customer.name}"></td>
+                    <td th:text="${invoice.invoiceDate}"></td>
+                    <td class="numeric" th:text="|₹${invoice.grandTotal}|"></td>
+                </tr></tbody>
+            </table><p th:if="${recentInvoices.empty}" class="empty">No invoices yet.</p>
+        </section>
+        <section class="panel scroll" id="low-stock">
             <div class="panel-title"><h2>Low stock</h2><a href="/products">View catalog</a></div>
             <table><thead><tr><th>Product</th><th>On hand</th><th>Reorder at</th></tr></thead>
                 <tbody><tr th:each="p : ${alerts}"><td th:text="${p.name}"></td><td class="warning" th:text="${p.stockQty}"></td><td th:text="${p.reorderLevel}"></td></tr></tbody>

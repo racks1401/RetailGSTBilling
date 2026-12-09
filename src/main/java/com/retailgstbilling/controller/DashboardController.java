@@ -30,6 +30,7 @@ public class DashboardController {
         model.addAttribute("invoiceCount", invoices.count());
         model.addAttribute("customerCount", customers.count());
         model.addAttribute("alerts", products.lowStock());
+        model.addAttribute("recentInvoices", invoices.findTop6ByOrderByInvoiceDateDescIdDesc());
         model.addAttribute("store", stores.findAll(Sort.by("id")).stream().findFirst().orElse(null));
         return "dashboard";
     }

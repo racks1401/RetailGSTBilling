@@ -1,23 +1,71 @@
 # RetailGSTBilling
 
-Retail inventory and Indian GST billing for small stores. Create and print tax invoices, receive expiry-tracked batches, issue credit notes and export monthly GST summaries as CSV or JSON.
+Inventory and Indian GST billing for small retail stores. Track stock by batch and expiry, create and print tax invoices, issue credit notes for returns, and export monthly GSTR-1 and HSN summaries as CSV or JSON.
+
+## Screenshots
+
+The screenshots use the sample store bundled with the app.
+
+### Store overview
+
+![Dashboard with stock alerts, recent invoices, product and customer counts](docs/screenshots/dashboard.png)
+
+### Products and stock
+
+![Product catalog with SKU, HSN, GST slab, stock balance and restock actions](docs/screenshots/products.png)
+
+### Customers
+
+![Customer directory with billing state, GSTIN and edit actions](docs/screenshots/customers.png)
+
+### Invoice builder
+
+![Two-item invoice with a line discount and live CGST, SGST and rounding totals](docs/screenshots/invoice-builder.png)
+
+### Tax invoice
+
+![Finalized tax invoice with line-level taxes and a Print invoice action](docs/screenshots/tax-invoice.png)
+
+### Monthly GST reports
+
+![Monthly GSTR-1 and HSN summaries with CSV and JSON downloads](docs/screenshots/gst-reports.png)
 
 ## Run locally
 
-Install JDK 21 and run `./gradlew bootRun` (`.\gradlew.bat bootRun` on Windows). Open <http://localhost:8080>. The default profile stores data in H2 under `data/`.
+Install JDK 21. From the project root, build and run the app in Windows Command Prompt.
 
-On first startup, the app creates a sample store with 12 products, five customers and four invoices. Demo sign-ins are `admin` / `RetailDemoAdmin` and `staff` / `RetailDemoStaff`. To choose passwords, set `APP_SEED_ADMIN_PASSWORD` and `APP_SEED_STAFF_PASSWORD` before the first run.
+```cmd
+.\gradlew.bat test bootJar
+java -jar build\libs\retail-gst-billing.jar --server.address=127.0.0.1
+```
 
-For PostgreSQL 16, create a database and set `SPRING_PROFILES_ACTIVE=postgres`, `POSTGRES_URL`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` before starting the app.
+Open <http://localhost:8080>. On macOS or Linux, use `./gradlew test bootJar` and `java -jar build/libs/retail-gst-billing.jar --server.address=127.0.0.1`. After the JAR is built, rerun the Java command to start the app without Gradle or dependency downloads. Keep the terminal open while using it and press `Ctrl+C` to stop it.
 
-Set `MAVEN_MIRROR_URL` if you use an internal Maven mirror.
+The default H2 profile saves data under `data/`. On first startup, the app seeds a sample store with 12 products, five customers and four invoices. The demo accounts are `admin` / `RetailDemoAdmin` and `staff` / `RetailDemoStaff`. Set `APP_SEED_ADMIN_PASSWORD` and `APP_SEED_STAFF_PASSWORD` before first startup to choose different passwords.
 
-To run the packaged app, use `./gradlew clean test bootJar`, then `java -jar build/libs/retail-gst-billing.jar`. Once Gradle and its dependencies are cached, builds also work with `--offline`.
+For PostgreSQL 16, create a database and set `SPRING_PROFILES_ACTIVE=postgres`, `POSTGRES_URL`, `POSTGRES_USER` and `POSTGRES_PASSWORD`. Set `MAVEN_MIRROR_URL` if you use an internal Maven mirror. Once Gradle dependencies are cached, the build also works with `--offline`.
 
-Invoices consume the batches that expire first. Open an invoice to record a return, or use Reports for the monthly GSTR-1 and HSN summaries.
+## Architecture
 
-## Test
+```mermaid
+flowchart LR
+    Browser["Browser<br/>Thymeleaf, CSS and JavaScript"] --> Security["Spring Security<br/>Session login and CSRF"]
+    Security --> MVC["Spring MVC controllers"]
+    MVC --> Services["Billing, inventory and reporting services"]
+    MVC --> Jpa["Spring Data JPA repositories"]
+    Services --> Jpa
+    Services --> SQL["JdbcTemplate reporting queries"]
+    Jpa --> DB[("H2 or PostgreSQL")]
+    SQL --> DB
+```
 
-Run `./gradlew test` (`.\gradlew.bat test` on Windows).
+- `controller/` serves the pages and handles form submissions, invoice printing and export downloads. The templates and local assets live under `src/main/resources`.
+- `service/` calculates GST and applies discounts and round-off on the server. Finalizing an invoice saves the invoice, allocates unexpired stock by earliest expiry and records stock movements in one transaction.
+- `model/` and `repository/` store invoice item snapshots, batch allocations, stock movements and credit notes. Returns restore the original allocations and limit the quantity credited across all returns on a line.
+- Monthly reporting aggregates finalized sales and credit notes by transaction month for B2B, B2C and HSN. The same report feeds the preview, CSV and JSON.
 
-For the browser checkout test, build with `./gradlew bootJar`. With Node.js, Playwright and Chromium installed, run `node src/test/browser/checkout.cjs`. Set `CHROMIUM_PATH` to use an existing Chromium executable. The test starts its own temporary store.
+## Tests
+
+Run `./gradlew test` or `.\gradlew.bat test` on Windows. The suite covers GST calculations, inventory, returns, export reconciliation and MVC checkout.
+
+For the Chromium checkout test, build the JAR, install Node.js, Playwright and Chromium, then run `node src/test/browser/checkout.cjs`. Set `CHROMIUM_PATH` to use an existing Chromium executable. The browser test starts an isolated demo store.
