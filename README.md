@@ -6,29 +6,20 @@ Inventory and Indian GST billing for small retail stores. Track stock by batch a
 
 The screenshots use the sample store bundled with the app.
 
-### Store overview
-
-![Dashboard with stock alerts, recent invoices, product and customer counts](docs/screenshots/dashboard.png)
-
-### Products and stock
-
-![Product catalog with SKU, HSN, GST slab, stock balance and restock actions](docs/screenshots/products.png)
-
-### Customers
-
-![Customer directory with billing state, GSTIN and edit actions](docs/screenshots/customers.png)
-
-### Invoice builder
-
-![Two-item invoice with a line discount and live CGST, SGST and rounding totals](docs/screenshots/invoice-builder.png)
-
-### Tax invoice
-
-![Finalized tax invoice with line-level taxes and a Print invoice action](docs/screenshots/tax-invoice.png)
-
-### Monthly GST reports
-
-![Monthly GSTR-1 and HSN summaries with CSV and JSON downloads](docs/screenshots/gst-reports.png)
+<table>
+  <tr>
+    <td width="50%"><strong>Store overview</strong><br><img src="docs/screenshots/dashboard.png" width="100%" alt="Dashboard with stock alerts and recent invoices"></td>
+    <td width="50%"><strong>Products and stock</strong><br><img src="docs/screenshots/products.png" width="100%" alt="Product catalog with GST slabs, stock balances and restock actions"></td>
+  </tr>
+  <tr>
+    <td width="50%"><strong>Customers</strong><br><img src="docs/screenshots/customers.png" width="100%" alt="Customer directory with billing states and GSTIN"></td>
+    <td width="50%"><strong>Invoice builder</strong><br><img src="docs/screenshots/invoice-builder.png" width="100%" alt="Two-item invoice with a discount and live tax totals"></td>
+  </tr>
+  <tr>
+    <td width="50%"><strong>Tax invoice</strong><br><img src="docs/screenshots/tax-invoice.png" width="100%" alt="Finalized tax invoice with line-level taxes and a print action"></td>
+    <td width="50%"><strong>Monthly GST reports</strong><br><img src="docs/screenshots/gst-reports.png" width="100%" alt="GSTR-1 and HSN summaries with CSV and JSON downloads"></td>
+  </tr>
+</table>
 
 ## Run locally
 
