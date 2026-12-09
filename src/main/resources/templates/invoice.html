@@ -31,6 +31,26 @@
             <dt>Grand total</dt><dd th:text="|₹${invoice.grandTotal}|"></dd>
         </dl><p th:if="${invoice.notes}" th:text="${invoice.notes}"></p>
     </article>
+    <section class="panel no-print" th:if="${invoice.status.name() == 'FINALIZED'}">
+        <h2>Return items</h2>
+        <form class="grid-form" method="post" th:action="@{/invoices/{id}/returns(id=${invoice.id})}">
+            <div th:each="item : ${invoice.items}">
+                <input type="hidden" name="itemId" th:value="${item.id}">
+                <label><span th:text="${item.productNameSnapshot}"></span>
+                    <input type="number" name="returned" min="0" th:max="${item.quantity}" value="0" required>
+                </label>
+            </div>
+            <button>Issue credit note</button>
+        </form>
+    </section>
+    <section class="panel no-print" th:if="${!credits.empty}"><h2>Credit notes</h2>
+        <table><thead><tr><th>Credit note</th><th>Date</th><th>Taxable</th><th>CGST</th><th>SGST</th><th>IGST</th><th>Total</th></tr></thead>
+            <tbody><tr th:each="c : ${credits}"><td th:text="${c.number}"></td><td th:text="${c.creditDate}"></td>
+                <td th:text="${c.taxableValue}"></td><td th:text="${c.cgstAmount}"></td><td th:text="${c.sgstAmount}"></td>
+                <td th:text="${c.igstAmount}"></td><td th:text="${c.total}"></td>
+            </tr></tbody>
+        </table>
+    </section>
 </main>
 </body>
 </html>

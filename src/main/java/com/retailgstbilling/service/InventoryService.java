@@ -81,6 +81,11 @@ public class InventoryService {
         record(product, MovementType.SALE, -quantity, invoiceNumber, null);
     }
 
+    void returnStock(Product product, int quantity, String reference) {
+        product.changeStock(quantity);
+        record(product, MovementType.RETURN, quantity, reference, null);
+    }
+
     private void record(Product product, MovementType type, int delta, String reference, String note) {
         movements.save(new StockMovement(product, type, delta, reference, note, Instant.now()));
     }

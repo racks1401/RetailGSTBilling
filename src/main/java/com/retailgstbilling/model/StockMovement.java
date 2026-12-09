@@ -14,7 +14,7 @@ import java.time.Instant;
 
 @Entity
 public class StockMovement {
-    public enum MovementType { OPENING, SALE, RESTOCK, ADJUSTMENT }
+    public enum MovementType { OPENING, SALE, RESTOCK, ADJUSTMENT, RETURN }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

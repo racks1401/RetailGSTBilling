@@ -17,6 +17,7 @@ public class OpeningBatchMigration implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        updateMovementConstraint();
         jdbc.update("""
                 insert into stock_batch (product_id, batch_number, expiry_date, purchase_cost, remaining_qty, created_at)
                 select p.id, 'OPENING', null, 0.00, p.stock_qty, current_timestamp from product p
@@ -29,5 +30,25 @@ public class OpeningBatchMigration implements ApplicationRunner {
                 join stock_batch b on b.product_id = i.product_id and b.batch_number = 'OPENING'
                 where not exists (select 1 from batch_allocation a where a.invoice_item_id = i.id)
                 """);
+    }
+
+    private void updateMovementConstraint() {
+        var oldChecks = jdbc.queryForList("""
+                select tc.constraint_name
+                from information_schema.table_constraints tc
+                join information_schema.check_constraints cc
+                  on cc.constraint_schema = tc.constraint_schema and cc.constraint_name = tc.constraint_name
+                where lower(tc.table_name) = 'stock_movement' and lower(tc.table_schema) = lower(current_schema)
+                  and lower(cc.check_clause) like '%movement_type%' and upper(cc.check_clause) not like '%RETURN%'
+                """, String.class);
+        for (String name : oldChecks) {
+            jdbc.execute("alter table stock_movement drop constraint \"" + name.replace("\"", "\"\"") + "\"");
+        }
+        if (!oldChecks.isEmpty()) {
+            jdbc.execute("""
+                    alter table stock_movement add constraint stock_movement_allowed_types
+                    check (movement_type in ('OPENING','SALE','RESTOCK','ADJUSTMENT','RETURN'))
+                    """);
+        }
     }
 }

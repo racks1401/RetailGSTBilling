@@ -16,6 +16,8 @@ import java.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import com.retailgstbilling.service.CreditNoteService;
 
 @Controller
 @RequestMapping("/invoices")
@@ -25,14 +27,19 @@ public class InvoiceController {
     private final ProductRepository products;
     private final StoreSettingsRepository stores;
     private final InvoiceService service;
+    private final CreditNoteService returns;
+    private final CreditNoteRepository creditNotes;
 
     public InvoiceController(InvoiceRepository invoices, CustomerRepository customers, ProductRepository products,
-                             StoreSettingsRepository stores, InvoiceService service) {
+                             StoreSettingsRepository stores, InvoiceService service,
+                             CreditNoteService returns, CreditNoteRepository creditNotes) {
         this.invoices = invoices;
         this.customers = customers;
         this.products = products;
         this.stores = stores;
         this.service = service;
+        this.returns = returns;
+        this.creditNotes = creditNotes;
     }
 
     @GetMapping
@@ -80,11 +87,27 @@ public class InvoiceController {
         }
     }
 
+    @PostMapping("/{id}/returns")
+    String returnItems(@PathVariable long id, @RequestParam List<Long> itemId, @RequestParam List<Integer> returned,
+                       Principal actor, Model model) {
+        try {
+            if (itemId.size() != returned.size()) throw new BillingException("Check the return quantities");
+            var quantities = new LinkedHashMap<Long, Integer>();
+            for (int i = 0; i < itemId.size(); i++) quantities.put(itemId.get(i), returned.get(i));
+            returns.issue(id, LocalDate.now(), quantities, actor.getName());
+            return "redirect:/invoices/" + id;
+        } catch (BillingException ex) {
+            model.addAttribute("error", ex.getMessage());
+            return detail(id, model);
+        }
+    }
+
     @GetMapping({"/{id}", "/{id}/print"})
     String detail(@PathVariable long id, Model model) {
         model.addAttribute("invoice", invoices.findDetailedById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)));
         model.addAttribute("store", stores.findAll(Sort.by("id")).stream().findFirst().orElseThrow());
+        model.addAttribute("credits", creditNotes.findByInvoiceIdOrderByIdAsc(id));
         return "invoice";
     }
 }
