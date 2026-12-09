@@ -43,7 +43,9 @@ public class OpeningBatchMigration implements ApplicationRunner {
                 join information_schema.check_constraints cc
                   on cc.constraint_schema = tc.constraint_schema and cc.constraint_name = tc.constraint_name
                 where lower(tc.table_name) = 'stock_movement' and lower(tc.table_schema) = lower(current_schema)
-                  and lower(cc.check_clause) like '%movement_type%' and upper(cc.check_clause) not like '%RETURN%'
+                  and lower(cc.check_clause) like '%movement_type%'
+                  and upper(cc.check_clause) like '%OPENING%' and upper(cc.check_clause) like '%ADJUSTMENT%'
+                  and upper(cc.check_clause) not like '%RETURN%'
                 """, String.class);
         for (String name : oldChecks) {
             jdbc.execute("alter table stock_movement drop constraint \"" + name.replace("\"", "\"\"") + "\"");

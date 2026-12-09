@@ -1,6 +1,6 @@
 # RetailGSTBilling
 
-Retail inventory and Indian GST billing for small stores.
+Retail inventory and Indian GST billing for small stores. Create and print tax invoices, receive expiry-tracked batches, issue credit notes and export monthly GST summaries as CSV or JSON.
 
 ## Run locally
 
@@ -13,6 +13,8 @@ For PostgreSQL 16, create a database and set `SPRING_PROFILES_ACTIVE=postgres`, 
 Set `MAVEN_MIRROR_URL` if you use an internal Maven mirror.
 
 To run the packaged app, use `./gradlew clean test bootJar`, then `java -jar build/libs/retail-gst-billing.jar`. Once Gradle and its dependencies are cached, builds also work with `--offline`.
+
+Invoices consume the batches that expire first. Open an invoice to record a return, or use Reports for the monthly GSTR-1 and HSN summaries.
 
 ## Test
 
