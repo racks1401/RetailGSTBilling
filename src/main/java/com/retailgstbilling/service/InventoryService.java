@@ -1,0 +1,66 @@
+package com.retailgstbilling.service;
+
+import com.retailgstbilling.model.Product;
+import com.retailgstbilling.model.StockMovement;
+import com.retailgstbilling.model.StockMovement.MovementType;
+import com.retailgstbilling.repository.ProductRepository;
+import com.retailgstbilling.repository.StockMovementRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+
+@Service
+@Transactional
+public class InventoryService {
+    private final ProductRepository products;
+    private final StockMovementRepository movements;
+    private final TaxCalculator tax;
+
+    public InventoryService(ProductRepository products, StockMovementRepository movements, TaxCalculator tax) {
+        this.products = products;
+        this.movements = movements;
+        this.tax = tax;
+    }
+
+    public Product saveProduct(Long id, Product input) {
+        if (input.getStockQty() < 0 || input.getReorderLevel() < 0 || input.getUnitPrice().signum() < 0
+                || !tax.isSupportedRate(input.getGstRate())) {
+            throw new BillingException("Check the product price, GST slab and stock quantities");
+        }
+        if (products.findBySku(input.getSku()).filter(p -> !p.getId().equals(id)).isPresent()) {
+            throw new BillingException("SKU already exists");
+        }
+        if (id == null) {
+            products.save(input);
+            record(input, MovementType.OPENING, input.getStockQty(), input.getSku(), "Opening stock");
+            return input;
+        }
+        Product product = lockProduct(id);
+        product.updateCatalog(input.getSku(), input.getName(), input.getCategory(), input.getHsnCode(),
+                input.getUnit(), input.getUnitPrice(), input.getGstRate(), input.getReorderLevel(), input.isActive());
+        return product;
+    }
+
+    public void restock(long id, int quantity, String note) {
+        if (quantity <= 0) {
+            throw new BillingException("Restock quantity must be positive");
+        }
+        Product product = lockProduct(id);
+        product.changeStock(quantity);
+        record(product, MovementType.RESTOCK, quantity, product.getSku(), note);
+    }
+
+    Product lockProduct(long id) {
+        return products.lockById(id).orElseThrow(() -> new BillingException("Product does not exist"));
+    }
+
+    void sell(Product product, int quantity, String invoiceNumber) {
+        product.changeStock(-quantity);
+        record(product, MovementType.SALE, -quantity, invoiceNumber, null);
+    }
+
+    private void record(Product product, MovementType type, int delta, String reference, String note) {
+        movements.save(new StockMovement(product, type, delta, reference, note, Instant.now()));
+    }
+}

@@ -70,4 +70,10 @@ public class StoreSettings {
     public long getNextInvoiceSeq() {
         return nextInvoiceSeq;
     }
+
+    public String takeInvoiceNumber() {
+        long sequence = nextInvoiceSeq;
+        nextInvoiceSeq = Math.incrementExact(sequence);
+        return invoicePrefix + String.format(java.util.Locale.ROOT, "%06d", sequence);
+    }
 }

@@ -103,6 +103,14 @@ public class Product {
         return stockQty;
     }
 
+    public void changeStock(int delta) {
+        int updated = Math.addExact(stockQty, delta);
+        if (updated < 0) {
+            throw new IllegalArgumentException("Insufficient stock for " + sku);
+        }
+        stockQty = updated;
+    }
+
     public int getReorderLevel() {
         return reorderLevel;
     }
