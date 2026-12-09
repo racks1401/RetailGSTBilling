@@ -27,6 +27,7 @@
             <dt>CGST</dt><dd th:text="|₹${invoice.cgstTotal}|"></dd>
             <dt>SGST</dt><dd th:text="|₹${invoice.sgstTotal}|"></dd>
             <dt>IGST</dt><dd th:text="|₹${invoice.igstTotal}|"></dd>
+            <dt>Round-off</dt><dd th:text="|₹${invoice.roundOff}|"></dd>
             <dt>Grand total</dt><dd th:text="|₹${invoice.grandTotal}|"></dd>
         </dl><p th:if="${invoice.notes}" th:text="${invoice.notes}"></p>
     </article>

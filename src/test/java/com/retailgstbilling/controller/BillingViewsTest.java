@@ -51,6 +51,6 @@ class BillingViewsTest {
                 .andExpect(status().is3xxRedirection()).andReturn().getResponse().getRedirectedUrl();
         web.perform(get(location + "/print")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Power cable")))
-                .andExpect(content().string(containsString("11.80")));
+                .andExpect(content().string(containsString("12.00")));
     }
 }

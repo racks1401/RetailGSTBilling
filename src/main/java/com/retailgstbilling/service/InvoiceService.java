@@ -17,7 +17,11 @@ import java.util.TreeMap;
 
 @Service
 public class InvoiceService {
-    public record LineRequest(long productId, int quantity) {}
+    public record LineRequest(long productId, int quantity, BigDecimal percentage, BigDecimal flatDiscount) {
+        public LineRequest(long productId, int quantity) {
+            this(productId, quantity, BigDecimal.ZERO, BigDecimal.ZERO);
+        }
+    }
     private record PricedLine(Product product, int quantity, TaxCalculator.LineTax tax) {}
 
     private final InvoiceRepository invoices;
@@ -70,7 +74,7 @@ public class InvoiceService {
         for (LineRequest line : lines) {
             var product = products.get(line.productId());
             var tax = calculator.calculate(store.getStateCode(), customer.getStateCode(), line.quantity(),
-                    product.getUnitPrice(), product.getGstRate());
+                    product.getUnitPrice(), product.getGstRate(), line.percentage(), line.flatDiscount());
             priced.add(new PricedLine(product, line.quantity(), tax));
             subtotal = subtotal.add(tax.taxableValue());
             cgst = cgst.add(tax.cgstAmount());
@@ -79,6 +83,7 @@ public class InvoiceService {
         }
         var invoice = new Invoice(store.takeInvoiceNumber(), customer, date, priced.getFirst().tax().supplyType(),
                 subtotal, cgst, sgst, igst, subtotal.add(cgst).add(sgst).add(igst), notes, user);
+        invoice.applyRoundOff();
         for (PricedLine line : priced) {
             var tax = line.tax();
             invoice.addItem(line.product(), line.quantity(), tax.taxableValue(), tax.cgstAmount(),

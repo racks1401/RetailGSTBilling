@@ -11,6 +11,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -55,15 +56,21 @@ public class InvoiceController {
 
     @PostMapping
     String create(@RequestParam long customerId, @RequestParam LocalDate date, @RequestParam List<Long> productId,
-                  @RequestParam List<Integer> quantity, @RequestParam(defaultValue="") String notes,
+                  @RequestParam List<Integer> quantity,
+                  @RequestParam(required=false) List<BigDecimal> percentage,
+                  @RequestParam(required=false) List<BigDecimal> flatDiscount,
+                  @RequestParam(defaultValue="") String notes,
                   Principal actor, Model model) {
         try {
-            if (productId.size() != quantity.size() || notes.length() > 500) {
+            if (productId.size() != quantity.size() || (percentage != null && percentage.size() != quantity.size())
+                    || (flatDiscount != null && flatDiscount.size() != quantity.size()) || notes.length() > 500) {
                 throw new BillingException("Check the invoice items and notes");
             }
             var lines = new ArrayList<InvoiceService.LineRequest>();
             for (int i = 0; i < productId.size(); i++) {
-                lines.add(new InvoiceService.LineRequest(productId.get(i), quantity.get(i)));
+                lines.add(new InvoiceService.LineRequest(productId.get(i), quantity.get(i),
+                        percentage == null ? BigDecimal.ZERO : percentage.get(i),
+                        flatDiscount == null ? BigDecimal.ZERO : flatDiscount.get(i)));
             }
             var invoice = service.createInvoice(customerId, date, lines, notes, actor.getName());
             return "redirect:/invoices/" + invoice.getId();

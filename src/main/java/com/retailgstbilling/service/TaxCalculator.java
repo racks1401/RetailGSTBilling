@@ -20,12 +20,25 @@ public class TaxCalculator {
 
     public LineTax calculate(String storeState, String customerState, int quantity, BigDecimal unitPrice,
                              BigDecimal gstRate) {
+        return calculate(storeState, customerState, quantity, unitPrice, gstRate, ZERO, ZERO);
+    }
+
+    public LineTax calculate(String storeState, String customerState, int quantity, BigDecimal unitPrice,
+                             BigDecimal gstRate, BigDecimal percentage, BigDecimal flatDiscount) {
         var supplyType = supplyType(storeState, customerState);
         if (quantity < 1 || unitPrice == null || unitPrice.signum() < 0 || !isSupportedRate(gstRate)) {
             throw new IllegalArgumentException("Enter a positive quantity, a non-negative price and a valid GST slab");
         }
 
         var taxable = unitPrice.setScale(2, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(quantity));
+        if (percentage.signum() < 0 || percentage.compareTo(BigDecimal.valueOf(100)) > 0
+                || flatDiscount.signum() < 0 || flatDiscount.compareTo(taxable) > 0
+                || (percentage.signum() != 0 && flatDiscount.signum() != 0)) {
+            throw new BillingException("Choose a valid percentage or flat line discount");
+        }
+        var discount = taxable.multiply(percentage).movePointLeft(2).add(flatDiscount)
+                .setScale(2, RoundingMode.HALF_UP);
+        taxable = taxable.subtract(discount);
         var gst = taxable.multiply(gstRate).movePointLeft(2).setScale(2, RoundingMode.HALF_UP);
         var lineTotal = taxable.add(gst);
 

@@ -44,7 +44,8 @@ class InvoiceServiceTest {
 
         var invoice = service.createInvoice(customer.getId(), date, List.of(two), null, "operator");
         assertThat(invoice.getInvoiceNumber()).isEqualTo("R-000001");
-        assertThat(invoice.getGrandTotal()).isEqualByComparingTo("23.60");
+        assertThat(invoice.getGrandTotal()).isEqualByComparingTo("24.00");
+        assertThat(invoice.getRoundOff()).isEqualByComparingTo("0.40");
         assertThat(products.findById(product.getId()).orElseThrow().getStockQty()).isOne();
         assertThat(movements.count()).isEqualTo(2);
     }

@@ -72,6 +72,17 @@ public class Invoice {
     @OrderBy("id")
     private List<InvoiceItem> items = new ArrayList<>();
 
+    @Column(precision = 12, scale = 2, columnDefinition = "decimal(12,2) default 0", nullable = false)
+    private BigDecimal roundOff = new BigDecimal("0.00");
+
+    public BigDecimal getRoundOff() { return roundOff; }
+
+    public void applyRoundOff() {
+        BigDecimal rounded = grandTotal.setScale(0, RoundingMode.HALF_UP).setScale(2);
+        roundOff = rounded.subtract(grandTotal);
+        grandTotal = rounded;
+    }
+
     protected Invoice() {
     }
 

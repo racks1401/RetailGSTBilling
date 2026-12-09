@@ -29,6 +29,19 @@ class TaxCalculatorTest {
     }
 
     @Test
+    void discountsReduceTaxableValueBeforeTax() {
+        var price = new BigDecimal("100.00");
+        var rate = new BigDecimal("18");
+        var percent = calculator.calculate("10", "27", 2, price, rate, BigDecimal.TEN, BigDecimal.ZERO);
+        var flat = calculator.calculate("10", "27", 2, price, rate, BigDecimal.ZERO, new BigDecimal("20.00"));
+        assertThat(percent).isEqualTo(flat);
+        assertThat(flat.igstAmount()).isEqualByComparingTo("32.40");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> calculator.calculate(
+                "10", "27", 2, price, rate, new BigDecimal("101"), BigDecimal.ZERO))
+                .isInstanceOf(BillingException.class);
+    }
+
+    @Test
     void rejectsInvalidInputs() {
         assertThatIllegalArgumentException().isThrownBy(
                 () -> calculator.calculate("10", "27", 0, BigDecimal.ONE, BigDecimal.ZERO));

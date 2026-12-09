@@ -8,6 +8,7 @@ function hundredths(value) {
 }
 
 function money(paise) {
+    if (paise < 0n) return '-' + money(-paise);
     return '₹' + (paise / 100n).toString() + '.' + (paise % 100n).toString().padStart(2, '0');
 }
 
@@ -18,7 +19,11 @@ function refresh() {
     for (const row of lines.children) {
         const product = row.querySelector('select').selectedOptions[0];
         const quantity = row.querySelector('[name=quantity]').value;
-        const taxable = hundredths(product?.dataset.price) * BigInt(/^\d+$/.test(quantity) ? quantity : 0);
+        const gross = hundredths(product?.dataset.price) * BigInt(/^\d+$/.test(quantity) ? quantity : 0);
+        const percentage = hundredths(row.querySelector('[name=percentage]').value);
+        const flat = hundredths(row.querySelector('[name=flatDiscount]').value);
+        const discount = (gross * percentage + 5000n) / 10000n + flat;
+        const taxable = discount <= gross ? gross - discount : 0n;
         const gst = (taxable * hundredths(product?.dataset.gst) + 5000n) / 10000n;
         const cgst = intra ? (gst + 1n) / 2n : 0n;
         totals.subtotal += taxable;
@@ -29,6 +34,9 @@ function refresh() {
         row.querySelector('output').textContent = money(taxable + gst);
         row.querySelector('.remove').disabled = lines.children.length === 1;
     }
+    const rounded = (totals.total + 50n) / 100n * 100n;
+    totals.roundOff = rounded - totals.total;
+    totals.total = rounded;
     for (const [key, amount] of Object.entries(totals)) {
         document.getElementById(key).textContent = money(amount);
     }
