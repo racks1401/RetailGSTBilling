@@ -22,11 +22,6 @@ public class OpeningBatchMigration implements ApplicationRunner {
                 select p.id, 'OPENING', null, 0.00, p.stock_qty, current_timestamp from product p
                 where not exists (select 1 from stock_batch b where b.product_id = p.id)
                 """);
-        jdbc.update("""
-                update stock_batch b set remaining_qty = (select p.stock_qty from product p where p.id = b.product_id)
-                where b.batch_number = 'OPENING' and not exists
-                    (select 1 from stock_batch other where other.product_id = b.product_id and other.id <> b.id)
-                """);
         // V1 stock already reflects these sales.
         jdbc.update("""
                 insert into batch_allocation (invoice_item_id, batch_id, quantity)

@@ -14,6 +14,9 @@
             <td th:text="${p.active ? 'Active' : 'Inactive'}"></td><td><a th:href="@{/products(edit=${p.id})}+'#product-form'">Edit</a>
             <details><summary>Restock</summary><form th:action="@{/products/{id}/restock(id=${p.id})}" method="post">
                 <label>Quantity<input type="number" name="quantity" min="1" required></label>
+                <label>Batch number<input name="batchNumber" required maxlength="60"></label>
+                <label>Expiry date<input name="expiry" type="date"></label>
+                <label>Purchase cost<input name="purchaseCost" type="number" min="0" step="0.01" value="0" required></label>
                 <label>Note<input name="note" maxlength="500"></label><button>Receive</button>
             </form></details></td>
         </tr></tbody></table><p class="empty" th:if="${products.empty}">Your catalog is empty.</p>
@@ -33,6 +36,13 @@
             <label class="check"><input name="active" type="checkbox" value="true" th:checked="${editing == null or editing.active}"> Active</label>
             <div><button>Save product</button></div>
         </form>
+    </section>
+    <section class="panel scroll" th:if="${!batches.empty}"><h2>Stock batches</h2>
+        <table><thead><tr><th>Batch</th><th>Expiry</th><th>Purchase cost</th><th>Remaining</th></tr></thead>
+        <tbody><tr th:each="b : ${batches}"><td th:text="${b.batchNumber}"></td>
+            <td th:text="${b.expiryDate ?: '—'}" th:classappend="${b.expiryDate != null and b.remainingQty > 0 and !b.expiryDate.isAfter(warningDate) ? 'warning' : ''}"></td>
+            <td th:text="${b.purchaseCost}"></td><td th:text="${b.remainingQty}"></td>
+        </tr></tbody></table>
     </section>
     <section class="panel scroll"><h2>Stock ledger</h2><table><thead><tr><th>Product</th><th>Movement</th><th>Quantity</th><th>Reference</th><th>Recorded</th></tr></thead>
         <tbody><tr th:each="m : ${movements}"><td th:text="${m.product.name}"></td><td th:text="${m.movementType}"></td><td th:text="${m.quantityDelta}"></td><td th:text="${m.referenceCode}"></td><td th:text="${m.createdAt}"></td></tr></tbody></table>

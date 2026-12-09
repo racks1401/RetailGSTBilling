@@ -25,6 +25,7 @@ class InvoiceServiceTest {
     @Autowired StoreSettingsRepository stores;
     @Autowired InvoiceRepository invoices;
     @Autowired StockMovementRepository movements;
+    @Autowired StockBatchRepository batches;
 
     @Test
     void repeatedProductLinesCannotOversellAndFailedInvoicesDoNotUseANumber() {
@@ -48,5 +49,16 @@ class InvoiceServiceTest {
         assertThat(invoice.getRoundOff()).isEqualByComparingTo("0.40");
         assertThat(products.findById(product.getId()).orElseThrow().getStockQty()).isOne();
         assertThat(movements.count()).isEqualTo(2);
+
+        inventory.receiveBatch(product.getId(), 2, "Expired", LocalDate.now().minusDays(1), BigDecimal.ZERO, null);
+        inventory.receiveBatch(product.getId(), 2, "Later", LocalDate.now().plusDays(10), BigDecimal.ZERO, null);
+        inventory.receiveBatch(product.getId(), 2, "Soon", LocalDate.now().plusDays(2), BigDecimal.ZERO, null);
+        service.createInvoice(customer.getId(), date, List.of(new InvoiceService.LineRequest(product.getId(), 3)),
+                null, "operator");
+        assertThat(batches.findByProductIdOrderByCreatedAtAscIdAsc(product.getId()))
+                .extracting(batch -> batch.getRemainingQty()).containsExactly(1, 2, 1, 0);
+        assertThatThrownBy(() -> service.createInvoice(customer.getId(), date,
+                List.of(new InvoiceService.LineRequest(product.getId(), 3)), null, "operator"))
+                .isInstanceOf(BillingException.class).hasMessageContaining("unexpired");
     }
 }

@@ -7,7 +7,7 @@ import com.retailgstbilling.model.StoreSettings;
 import com.retailgstbilling.repository.AppUserRepository;
 import com.retailgstbilling.repository.StoreSettingsRepository;
 import com.retailgstbilling.repository.CustomerRepository;
-import com.retailgstbilling.repository.ProductRepository;
+import com.retailgstbilling.service.InventoryService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -25,14 +25,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc(addFilters = false)
 class BillingViewsTest {
     @Autowired MockMvc web;
-    @Autowired ProductRepository products;
+    @Autowired InventoryService inventory;
     @Autowired CustomerRepository customers;
     @Autowired StoreSettingsRepository stores;
     @Autowired AppUserRepository users;
 
     @Test
     void rendersCatalogAndCustomerFormsAndInvoiceBuilder() throws Exception {
-        var product = products.save(new Product("VIEW-1", "Power cable", "Accessories", "8544", "pcs",
+        var product = inventory.saveProduct(null, new Product("VIEW-1", "Power cable", "Accessories", "8544", "pcs",
                 BigDecimal.TEN, new BigDecimal("18"), 1, 2, true));
         var customer = customers.save(new Customer("Patna Supplies", null, null, null, "10", "Patna"));
         web.perform(get("/")).andExpect(status().isOk()).andExpect(content().string(containsString("Power cable")));

@@ -42,6 +42,12 @@ public class StockBatch {
         this.createdAt = createdAt;
     }
 
+    public void changeQuantity(int delta) {
+        int next = Math.addExact(remainingQty, delta);
+        if (next < 0) throw new IllegalArgumentException("Insufficient batch stock");
+        remainingQty = next;
+    }
+
     public Long getId() { return id; }
     public Product getProduct() { return product; }
     public String getBatchNumber() { return batchNumber; }

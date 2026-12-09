@@ -2,6 +2,11 @@ package com.retailgstbilling.service;
 
 import com.retailgstbilling.model.Invoice;
 import com.retailgstbilling.model.Product;
+import com.retailgstbilling.model.BatchAllocation;
+import com.retailgstbilling.model.StockBatch;
+import com.retailgstbilling.repository.BatchAllocationRepository;
+import com.retailgstbilling.repository.StockBatchRepository;
+import java.util.HashMap;
 import com.retailgstbilling.repository.AppUserRepository;
 import com.retailgstbilling.repository.CustomerRepository;
 import com.retailgstbilling.repository.InvoiceRepository;
@@ -30,15 +35,20 @@ public class InvoiceService {
     private final AppUserRepository users;
     private final InventoryService inventory;
     private final TaxCalculator calculator;
+    private final StockBatchRepository batches;
+    private final BatchAllocationRepository allocations;
 
     public InvoiceService(InvoiceRepository invoices, StoreSettingsRepository stores, CustomerRepository customers,
-                          AppUserRepository users, InventoryService inventory, TaxCalculator calculator) {
+                          AppUserRepository users, InventoryService inventory, TaxCalculator calculator,
+                          StockBatchRepository batches, BatchAllocationRepository allocations) {
         this.invoices = invoices;
         this.stores = stores;
         this.customers = customers;
         this.users = users;
         this.inventory = inventory;
         this.calculator = calculator;
+        this.batches = batches;
+        this.allocations = allocations;
     }
 
     @Transactional
@@ -58,11 +68,19 @@ public class InvoiceService {
             needed.merge(line.productId(), (long) line.quantity(), Long::sum);
         }
         var products = new TreeMap<Long, Product>();
+        var available = new HashMap<Long, List<StockBatch>>();
+        LocalDate today = LocalDate.now();
+        LocalDate expiryCutoff = date.isAfter(today) ? date : today;
         needed.forEach((id, quantity) -> {
             Product product = inventory.lockProduct(id);
             if (!product.isActive() || product.getStockQty() < quantity) {
                 throw new BillingException("Insufficient available stock for " + product.getSku());
             }
+            List<StockBatch> stock = batches.available(id, expiryCutoff);
+            if (stock.stream().mapToLong(StockBatch::getRemainingQty).sum() < quantity) {
+                throw new BillingException("Insufficient unexpired stock for " + product.getSku());
+            }
+            available.put(id, stock);
             products.put(id, product);
         });
 
@@ -90,6 +108,20 @@ public class InvoiceService {
                     tax.sgstAmount(), tax.igstAmount(), tax.lineTotal());
             inventory.sell(line.product(), line.quantity(), invoice.getInvoiceNumber());
         }
-        return invoices.save(invoice);
+        invoices.save(invoice);
+        var items = invoice.getItems();
+        for (var item : items) {
+            int remaining = item.getQuantity();
+            for (StockBatch batch : available.get(item.getProduct().getId())) {
+                int take = Math.min(remaining, batch.getRemainingQty());
+                if (take > 0) {
+                    batch.changeQuantity(-take);
+                    allocations.save(new BatchAllocation(item, batch, take));
+                    remaining -= take;
+                }
+                if (remaining == 0) break;
+            }
+        }
+        return invoice;
     }
 }
